@@ -1,0 +1,85 @@
+name: ai-core-observability
+
+services:
+  prometheus:
+    image: docker.io/prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    network_mode: host
+    command:
+      - --config.file=/etc/prometheus/prometheus-with-openobserve.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=14d
+      - --storage.tsdb.retention.size=512MB
+      - --web.listen-address=127.0.0.1:18887
+    volumes:
+      - "${AI_OBSERVABILITY_STATE:?Prepare observability state}/public-config/prometheus-with-openobserve.yaml:/etc/prometheus/prometheus-with-openobserve.yaml:ro"
+      - "${AI_OBSERVABILITY_STATE}/public-config/alerts.yaml:/etc/prometheus/alerts.yaml:ro"
+      - "${AI_OBSERVABILITY_STATE}/auth/username:/run/foundation-ai-auth/username:ro"
+      - "${AI_OBSERVABILITY_STATE}/auth/password:/run/foundation-ai-auth/password:ro"
+      - prometheus:/prometheus
+    restart: unless-stopped
+    mem_limit: 512m
+
+  otel:
+    image: docker.io/otel/opentelemetry-collector-contrib:0.166.0@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f
+    network_mode: host
+    command: [--config=/etc/otelcol-contrib/config.yaml]
+    volumes:
+      - "${AI_OBSERVABILITY_STATE}/public-config/otel.yaml:/etc/otelcol-contrib/config.yaml:ro"
+    restart: unless-stopped
+    mem_limit: 256m
+
+  phoenix:
+    image: docker.io/arizephoenix/phoenix:22.1.0@sha256:431274c2e151c0341a3bb44e2c7381a9c2115f744bd57fd9b2ecee0c58299eab
+    environment:
+      PHOENIX_HOST: 0.0.0.0
+      PHOENIX_PORT: 6006
+      PHOENIX_WORKING_DIR: /mnt/data
+      PHOENIX_ALLOW_EXTERNAL_RESOURCES: 'false'
+      PHOENIX_TELEMETRY_ENABLED: 'false'
+      PHOENIX_DISABLE_AGENT_ASSISTANT: 'true'
+      PHOENIX_ALLOWED_PROVIDERS: NONE
+      PHOENIX_ENABLE_AUTH: 'false'
+    ports:
+      - 127.0.0.1:18890:6006
+    volumes:
+      - phoenix:/mnt/data
+    restart: unless-stopped
+    mem_limit: 1024m
+
+  grafana:
+    image: docker.io/grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    network_mode: host
+    env_file: "${AI_OBSERVABILITY_STATE}/grafana.env"
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: 18891
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - "${AI_OBSERVABILITY_STATE}/public-config/grafana/provisioning:/etc/grafana/provisioning:ro"
+      - "${AI_OBSERVABILITY_STATE}/public-config/grafana/dashboards:/var/lib/grafana/foundation-dashboards:ro"
+      - grafana:/var/lib/grafana
+    restart: unless-stopped
+    mem_limit: 768m
+
+  openobserve:
+    image: public.ecr.aws/zinclabs/openobserve:v1.2.0@sha256:896361d533cac56ef346d940b1ddd6664e04d5f9606bd80b4a2e28069a33020e
+    env_file: "${AI_OBSERVABILITY_STATE}/openobserve.env"
+    environment:
+      ZO_TELEMETRY: 'false'
+      ZO_DATA_DIR: /data
+      ZO_COMPACT_DATA_RETENTION_DAYS: 14
+    ports:
+      - 127.0.0.1:18892:5080
+    volumes:
+      - openobserve:/data
+    restart: unless-stopped
+    mem_limit: 1536m
+
+volumes:
+  prometheus:
+  phoenix:
+  grafana:
+  openobserve:

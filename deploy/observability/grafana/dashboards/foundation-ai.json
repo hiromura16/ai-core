@@ -1,0 +1,329 @@
+{
+  "uid": "foundation-ai-ops",
+  "title": "Foundation AI Operations",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "editable": false,
+  "tags": [
+    "foundation-ai",
+    "observability"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Service readiness",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "foundation_ai_service_up",
+          "legendFormat": "{{service}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Model and retrieval p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "foundation_ai_lab_latency_p95_seconds",
+          "legendFormat": "{{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Lab operations over 15 min",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "increase(foundation_ai_lab_requests_total[15m])",
+          "legendFormat": "{{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Errors and blocked operations over 15 min",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "increase(foundation_ai_lab_errors_total[15m]) + increase(foundation_ai_lab_blocked_total[15m])",
+          "legendFormat": "{{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Claude Code token usage over 1 h",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "sum by (model, type) (increase({__name__=~\"claude_code_token_usage(_[a-z]+)?_total\"}[1h]))",
+          "legendFormat": "{{model}} {{type}}"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Codex token usage over 1 h",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "sum by (model, token_type, type) (increase({__name__=~\"codex_turn_token_usage(_[a-z]+)?_(sum|total)\"}[1h]))",
+          "legendFormat": "{{model}} {{token_type}} {{type}}"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Claude Code sessions over 1 h",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "sum(increase({__name__=~\"claude_code_session_count(_[a-z]+)?_total\"}[1h]))",
+          "legendFormat": "{{job}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Codex turn p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "foundation-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "foundation-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate({__name__=~\"codex_turn_e2e_duration_ms.*_bucket\"}[5m])))",
+          "legendFormat": "turn p95"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+groups:
+  - name: foundation-ai
+    rules:
+      - alert: FoundationAIServiceUnavailable
+        expr: foundation_ai_service_up == 0
+        for: 2m
+      - alert: FoundationAILabExporterUnavailable
+        expr: up{job="foundation-ai-lab"} == 0
+        for: 2m
+      - alert: FoundationAIModelSlow
+        expr: foundation_ai_lab_latency_p95_seconds{operation="llm.answer"} > 30
+        for: 5m

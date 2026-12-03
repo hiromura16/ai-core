@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files: [alerts.yaml]
+
+scrape_configs:
+  - job_name: foundation-ai-lab
+    static_configs:
+      - targets: ['127.0.0.1:18885']
+  - job_name: coding-agents
+    static_configs:
+      - targets: ['127.0.0.1:18889']

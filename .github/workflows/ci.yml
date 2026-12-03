@@ -43,7 +43,7 @@ jobs:
           if git rev-parse --verify HEAD^ >/dev/null 2>&1; then git diff --check HEAD^ HEAD; fi
           python3 scripts/check-repo.py
           for script in scripts/*.sh deploy/host/*.sh; do bash -n "$script"; done
-          python3 -m compileall -q scripts deploy/host evaluation connectors
+          python3 -m compileall -q scripts deploy/host evaluation connectors lab
       - name: Check Cloudflare OS host and port guards
         run: |
           state="$RUNNER_TEMP/cloudflare-os"
@@ -61,6 +61,29 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/uv"
           "$RUNNER_TEMP/uv/bin/pip" install uv==0.13.7
           "$RUNNER_TEMP/uv/bin/uv" run --locked python evaluation/compare_retrieval.py
+      - name: Test DuckDB, MCP and Jupyter notebooks
+        run: |
+          export XDG_STATE_HOME="$RUNNER_TEMP/lab-state"
+          "$RUNNER_TEMP/uv/bin/uv" run --locked --group lab --group notebook python -m unittest discover -s lab -p 'test_*.py'
+          "$RUNNER_TEMP/uv/bin/uv" run --locked --group lab --group notebook python scripts/check-notebooks.py
+      - name: Export Python dependency SBOM
+        run: |
+          "$RUNNER_TEMP/uv/bin/uv" export --locked --all-groups --no-emit-project \
+            --format cyclonedx1.5 --output-file "$RUNNER_TEMP/foundation-ai-sbom.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: foundation-ai-python-sbom
+          path: ${{ runner.temp }}/foundation-ai-sbom.json
+      - name: Validate monitoring and test usage telemetry
+        env:
+          AI_OBSERVABILITY_STATE: ${{ runner.temp }}/foundation-observability
+        run: |
+          python3 scripts/prepare-observability.py "$AI_OBSERVABILITY_STATE"
+          docker compose -f compose.observability.yaml config --quiet
+          docker compose -f compose.observability.yaml run --rm --no-deps otel validate --config=/etc/otelcol-contrib/config.yaml
+          docker compose -f compose.observability.yaml run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus-with-openobserve.yaml
+          docker compose -f compose.observability.yaml up -d --no-deps otel
+          python3 scripts/check-otel.py
       - name: Test Foundation R read client
         run: python3 -m unittest discover -s connectors -p 'test_*.py'
       - name: Execute the n8n example

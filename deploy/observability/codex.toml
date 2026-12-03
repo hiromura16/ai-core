@@ -1,0 +1,10 @@
+[otel]
+log_user_prompt = false
+log_agent_responses = false
+log_guardian_assessments = false
+exporter = "none"
+trace_exporter = "none"
+
+[otel.metrics_exporter.otlp-http]
+endpoint = "http://127.0.0.1:18888/v1/metrics"
+protocol = "binary"

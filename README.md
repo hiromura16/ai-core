@@ -4,6 +4,10 @@
 
 [ローカル起動](docs/quickstart.md) · [使い方とサンプル](docs/usage.md) · [配備ホスト運用](docs/deployment.md) · [GitHub Actions](https://github.com/hiromura16/ai-core/actions/workflows/ci.yml)
 
+### 社内 VM の実験構成
+
+[Cloudflare を使わない起動手順](docs/company-vm.md) · [DuckDB・MCP・JupyterLab](docs/lab.md) · [監査・Prometheus・Grafana・OpenObserve](docs/observability.md)
+
 ## 最初に試す
 
 | やりたいこと | 手順 |

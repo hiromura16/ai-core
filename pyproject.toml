@@ -6,3 +6,16 @@ dependencies = [
     "langchain-core>=1,<2",
     "llama-index-core>=0.14,<0.15",
 ]
+
+[dependency-groups]
+lab = [
+    "duckdb>=2,<3",
+    "mcp>=2,<3",
+    "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
+    "opentelemetry-sdk>=1.45,<2",
+]
+notebook = [
+    "ipykernel>=7,<8",
+    "jupyterlab>=4,<5",
+    "nbclient>=0.10,<1",
+]

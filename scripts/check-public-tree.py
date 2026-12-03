@@ -6,12 +6,15 @@ import re
 import subprocess
 
 
-PRIVATE_DIRS = {".aws", ".git", ".runtime", ".ssh", ".venv", "__pycache__", "node_modules", "secrets"}
+PRIVATE_DIRS = {
+    ".aws", ".git", ".ipynb_checkpoints", ".runtime", ".ssh", ".venv",
+    "__pycache__", "node_modules", "secrets",
+}
 PRIVATE_NAMES = {
     ".netrc", ".npmrc", "admin-credentials.json", "allowed-host",
     "id_ed25519", "id_rsa", "private-terms.txt",
 }
-PRIVATE_SUFFIXES = {".crt", ".dump", ".env", ".jks", ".key", ".p12", ".pem", ".pfx", ".token"}
+PRIVATE_SUFFIXES = {".crt", ".dump", ".env", ".jks", ".key", ".p12", ".pem", ".pfx", ".sqlite", ".sqlite3", ".token"}
 
 
 def private(path: str) -> bool:
@@ -19,6 +22,7 @@ def private(path: str) -> bool:
     return (
         bool(PRIVATE_DIRS.intersection(file.parts))
         or file.name in PRIVATE_NAMES
+        or ".sqlite3-" in file.name
         or (file.name.startswith(".env") and file.name != ".env.example")
         or file.suffix in PRIVATE_SUFFIXES
     )
