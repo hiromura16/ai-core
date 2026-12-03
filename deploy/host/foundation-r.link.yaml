@@ -1,0 +1,10 @@
+services:
+  read-api:
+    networks:
+      ai-core-gold:
+        aliases: [foundation-r-gold]
+
+networks:
+  ai-core-gold:
+    name: foundation-r-ai-gold
+    external: true

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub for a deployable ai-core revision
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=3min
+Unit=ai-core-cd@%i.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=Foundation AI Cloudflare OS local evaluation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=%i
+Environment=PATH=/home/%i/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=VP_RUN_CONCURRENCY_LIMIT=2
+Environment=AI_CORE_ENFORCE_HOST=1
+EnvironmentFile=-/home/%i/.local/state/ai-core-cloudflare-os/proxy.env
+ExecStart=/usr/bin/bash /home/%i/.local/state/ai-core-cloudflare-os/launch.sh /home/%i/.local/state/ai-core-cloudflare-os 18884
+TimeoutStopSec=25
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
