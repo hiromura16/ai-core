@@ -7,6 +7,7 @@
 | 用途 | VM 内の構成 |
 | --- | --- |
 | チャットと埋め込み | Ollama ＋ LiteLLM。Open WebUI、Dify、n8n からローカルモデルを呼ぶ |
+| 日本語の読み上げ | CPU 版 VOICEVOX を Open WebUI から使う |
 | SQL、検索、ツール | DuckDB、LangChain、LlamaIndex、MCP。実験用の入力は合成データ |
 | データ連携 | Foundation R が公開した Gold の読み取り API を、承認された接続経路と資格情報で利用 |
 | ノートブック | SSH 転送でアクセスする JupyterLab。開発者ごとの OS アカウントで起動 |

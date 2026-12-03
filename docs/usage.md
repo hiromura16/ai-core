@@ -42,6 +42,12 @@ curl -fsS http://127.0.0.1:18882/v1/chat/completions \
 unset LITELLM_API_KEY
 ```
 
+### 日本語の回答を読み上げる
+
+Open WebUI の回答の下にあるスピーカーを押すと、**VOICEVOX:四国めたん**の音声で再生できる。短い日本語の回答から試す。初回の読み上げは音声モデルの読み込みに時間がかかる場合がある。
+
+音声合成は Compose 内の CPU 版 VOICEVOX で処理する。読み上げテキストと音声を外部サービスへは送らない。Open WebUI は再生用データを自身のキャッシュに保存する。生成音声を共有するときは **VOICEVOX:四国めたん**と表記する。 [VOICEVOX の音源利用ガイドライン](https://www.zunko.jp/con_ongen_kiyaku.html)
+
 ## Foundation R と GitHub を読み取る
 
 Foundation R は公開済みデータを読み取り専用 API から取得する。配備ホストの公開リリースと Gold の行を照合する場合は、Foundation R 管理者から読取トークンを受け取る。

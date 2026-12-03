@@ -8,9 +8,12 @@ state=$(cd -- "$state" && pwd)
 config_hash=$(sha256sum "$root/deploy/litellm.yaml")
 config_path="$state/litellm-${config_hash%% *}.yaml"
 install -m 0644 "$root/deploy/litellm.yaml" "$config_path"
-docker=(env "LITELLM_CONFIG_FILE=$config_path" docker)
+adapter_hash=$(sha256sum "$root/deploy/voicevox-tts.py")
+adapter_path="$state/voicevox-${adapter_hash%% *}.py"
+install -m 0644 "$root/deploy/voicevox-tts.py" "$adapter_path"
+docker=(env "LITELLM_CONFIG_FILE=$config_path" "VOICEVOX_ADAPTER_FILE=$adapter_path" docker)
 if [[ ${AI_CORE_SUDO_DOCKER:-0} == 1 ]]; then
-    docker=(sudo -n env "LITELLM_CONFIG_FILE=$config_path" docker)
+    docker=(sudo -n "${docker[@]}")
 fi
 core=("${docker[@]}" compose --project-name ai-core --env-file "$state/n8n.env"
     --env-file "$state/models.env" -f "$root/compose.yaml")
@@ -28,6 +31,7 @@ case "$operation" in
         "${core[@]}" pull --quiet --policy missing
         "${dify[@]}" pull --quiet --policy missing
         "${core[@]}" up -d --wait --wait-timeout 360
+        "${core[@]}" exec -T voicevox-tts python - < "$root/scripts/check-tts.py"
         for model in qwen2.5:1.5b nomic-embed-text; do
             if ! "${core[@]}" exec -T ollama ollama show "$model" >/dev/null 2>&1; then
                 "${core[@]}" exec -T ollama ollama pull "$model"

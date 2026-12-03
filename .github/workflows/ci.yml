@@ -43,7 +43,7 @@ jobs:
           if git rev-parse --verify HEAD^ >/dev/null 2>&1; then git diff --check HEAD^ HEAD; fi
           python3 scripts/check-repo.py
           for script in scripts/*.sh deploy/host/*.sh; do bash -n "$script"; done
-          python3 -m compileall -q scripts deploy/host evaluation connectors lab
+          python3 -m compileall -q scripts deploy evaluation connectors lab
       - name: Check Cloudflare OS host and port guards
         run: |
           state="$RUNNER_TEMP/cloudflare-os"
@@ -56,6 +56,13 @@ jobs:
           bash scripts/prepare-dify.sh "$state"
           python3 scripts/prepare-state.py "$state"
           bash scripts/compose-stack.sh "$state" config
+      - name: Test local Japanese text-to-speech
+        run: |
+          state="$RUNNER_TEMP/foundation-ai"
+          compose=(docker compose -p ai-core-tts-ci --env-file "$state/n8n.env" --env-file "$state/models.env")
+          trap '"${compose[@]}" down' EXIT
+          "${compose[@]}" up -d --wait --wait-timeout 180 voicevox-tts
+          "${compose[@]}" exec -T voicevox-tts python - < scripts/check-tts.py
       - name: Compare LangChain and LlamaIndex
         run: |
           python3 -m venv "$RUNNER_TEMP/uv"

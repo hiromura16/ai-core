@@ -18,6 +18,7 @@
 | ナレッジを検索する | [Dify のサンプル](docs/usage.md#dify-でナレッジを検索する) |
 | フローを動かす | [n8n のサンプル](docs/usage.md#n8n-でワークフローを手動実行する) |
 | ブラウザーでローカルモデルを使う | [Open WebUI と LiteLLM](docs/usage.md#open-webui-でローカルモデルを使う) |
+| 日本語の回答を読み上げる | [Open WebUI の読み上げ](docs/usage.md#日本語の回答を読み上げる) |
 | カスタム検索を比較する | [LangChain と LlamaIndex の比較](docs/retrieval-evaluation.md) |
 | Cloudflare OS を配備ホストで動かす | [セルフホストと SSH 転送](docs/cloudflare.md#cloudflare-os-のセルフホスト) |
 | 配備・プロキシ・障害を調べる | [配備ホスト運用](docs/deployment.md) · [社内プロキシ](docs/corporate-proxy.md) · [障害の切り分け](docs/troubleshooting.md) |
@@ -31,6 +32,7 @@
 | Open WebUI | ブラウザーでローカルモデルと会話 | `127.0.0.1:18881` |
 | LiteLLM | モデル接続用の OpenAI 互換 API | `127.0.0.1:18882/v1` |
 | Ollama | チャットモデルと埋め込みモデルの実行 | Compose 内の `ollama:11434` |
+| VOICEVOX | Open WebUI の日本語音声合成 | Open WebUI のチャット画面 |
 | Cloudflare OS | セルフホストの検証用ワークスペース | `127.0.0.1:18884` |
 
 [構成設計](docs/architecture.md) · [開発ロードマップ](docs/roadmap.md) · [Cloudflare 検証](docs/cloudflare.md) · [変更と検証](CONTRIBUTING.md)

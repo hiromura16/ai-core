@@ -116,15 +116,53 @@ services:
       ENABLE_PERSISTENT_CONFIG: 'false'
       OFFLINE_MODE: 'true'
       ENABLE_VERSION_UPDATE_CHECK: 'false'
+      AUDIO_TTS_ENGINE: openai
+      AUDIO_TTS_OPENAI_API_BASE_URL: http://voicevox-tts:8000/v1
+      AUDIO_TTS_OPENAI_API_KEY: ''
+      AUDIO_TTS_MODEL: voicevox
+      AUDIO_TTS_VOICE: metan
+      AUDIO_TTS_OPENAI_PARAMS: '{"response_format":"wav","voice":"metan"}'
+      WEBUI_BANNERS: >-
+        [{"id":"voicevox-credit","type":"info","content":"日本語読み上げ · VOICEVOX:四国めたん","dismissible":false,"timestamp":0}]
     depends_on:
       litellm:
         condition: service_healthy
+      voicevox-tts:
+        condition: service_healthy
     volumes:
       - open-webui:/app/backend/data
-    networks: [model-clients, webui]
+    networks: [model-clients, webui, speech-clients]
     ports:
       - 127.0.0.1:${OPEN_WEBUI_PORT:-18881}:8080
     mem_limit: 2g
+    restart: unless-stopped
+
+  voicevox:
+    image: ghcr.io/voicevox/voicevox_engine:cpu-0.26.2@sha256:5bab72a79a45f2ad899a531200042800e149670d3b2ad7a5a1d66e5671ddfd3b
+    networks: [speech-engine]
+    logging:
+      driver: none
+    cpus: 2.0
+    mem_limit: 1536m
+    restart: unless-stopped
+
+  voicevox-tts:
+    image: docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+    command: [python, /opt/foundation-ai/voicevox-tts.py]
+    depends_on: [voicevox]
+    volumes:
+      - ${VOICEVOX_ADAPTER_FILE:-./deploy/voicevox-tts.py}:/opt/foundation-ai/voicevox-tts.py:ro
+    user: '65534:65534'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [speech-clients, speech-engine]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    mem_limit: 128m
     restart: unless-stopped
 
 networks:
@@ -133,6 +171,10 @@ networks:
   egress:
   inference:
   webui:
+  speech-clients:
+    internal: true
+  speech-engine:
+    internal: true
   model-clients:
     name: ai-core-model-clients
     internal: true
