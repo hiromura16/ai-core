@@ -1,0 +1,41 @@
+# Foundation AI
+
+**Dify のナレッジ検索、n8n の業務フロー、ローカル推論を配備ホストと開発端末で試すための AI 基盤。** Lakehouse Foundation R からデータを利用する場合は、公開済み Gold の読み取り API を使う。
+
+[ローカル起動](docs/quickstart.md) · [使い方とサンプル](docs/usage.md) · [配備ホスト運用](docs/deployment.md) · [GitHub Actions](https://github.com/hiromura16/ai-core/actions/workflows/ci.yml)
+
+## 最初に試す
+
+| やりたいこと | 手順 |
+| --- | --- |
+| ブラウザーから配備ホストを使う | [Cloudflare Access の入口](docs/cloudflare.md#利用者向けの入口) |
+| 起動済みの環境を使う | [SSH ポート転送と入口](docs/quickstart.md#配備済み環境に接続する) |
+| 自分の端末で一式を起動する | [Compose で起動する](docs/quickstart.md#ローカルで起動する) |
+| ナレッジを検索する | [Dify のサンプル](docs/usage.md#dify-でナレッジを検索する) |
+| フローを動かす | [n8n のサンプル](docs/usage.md#n8n-でワークフローを手動実行する) |
+| ブラウザーでローカルモデルを使う | [Open WebUI と LiteLLM](docs/usage.md#open-webui-でローカルモデルを使う) |
+| カスタム検索を比較する | [LangChain と LlamaIndex の比較](docs/retrieval-evaluation.md) |
+| Cloudflare OS を配備ホストで動かす | [セルフホストと SSH 転送](docs/cloudflare.md#cloudflare-os-のセルフホスト) |
+| 配備・プロキシ・障害を調べる | [配備ホスト運用](docs/deployment.md) · [社内プロキシ](docs/corporate-proxy.md) · [障害の切り分け](docs/troubleshooting.md) |
+
+## サービス構成
+
+| サービス | 用途 | 実行ホストの入口 |
+| --- | --- | --- |
+| Dify | ナレッジ検索、AI ワークフロー。専用 Qdrant に索引を保持 | `127.0.0.1:18880` |
+| n8n | Webhook、連携、定型処理。専用 PostgreSQL に保存 | `127.0.0.1:18878` |
+| Open WebUI | ブラウザーでローカルモデルと会話 | `127.0.0.1:18881` |
+| LiteLLM | モデル接続用の OpenAI 互換 API | `127.0.0.1:18882/v1` |
+| Ollama | チャットモデルと埋め込みモデルの実行 | Compose 内の `ollama:11434` |
+| Cloudflare OS | セルフホストの検証用ワークスペース | `127.0.0.1:18884` |
+
+[構成設計](docs/architecture.md) · [開発ロードマップ](docs/roadmap.md) · [Cloudflare 検証](docs/cloudflare.md) · [変更と検証](CONTRIBUTING.md)
+
+## リポジトリの構成
+
+| 場所 | 内容 |
+| --- | --- |
+| `compose.yaml` · `deploy/` | Compose、モデル設定、配備ホストの systemd |
+| `scripts/` · `.github/workflows/` | 初期設定、起動・検証、GitHub Actions |
+| `connectors/` · `evaluation/` | Foundation R の読み取りと検索実装の比較 |
+| `examples/` · `docs/` | 合成サンプル、起動・操作・運用手順 |

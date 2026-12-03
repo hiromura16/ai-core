@@ -1,0 +1,24 @@
+x-egress: &egress
+  HTTP_PROXY: ${AI_HTTP_PROXY:-}
+  HTTPS_PROXY: ${AI_HTTPS_PROXY:-}
+  NO_PROXY: ${DIFY_NO_PROXY:-localhost,127.0.0.1,::1,api,agent_backend,db_postgres,redis,qdrant,sandbox,ssrf_proxy,plugin_daemon,litellm}
+
+services:
+  api:
+    environment: *egress
+    networks: [model-clients]
+  worker:
+    environment: *egress
+    networks: [model-clients]
+  plugin_daemon:
+    environment: *egress
+    networks: [model-clients]
+    ports: !reset []
+  nginx:
+    ports: !override
+      - "127.0.0.1:${DIFY_PORT:-18880}:80"
+
+networks:
+  model-clients:
+    name: ai-core-model-clients
+    external: true

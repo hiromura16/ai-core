@@ -1,0 +1,10 @@
+[Unit]
+Description=Check GitHub for a deployable Lakehouse Foundation R revision
+
+[Timer]
+OnBootSec=4min
+OnUnitInactiveSec=5min
+Unit=foundation-r-cd@%i.service
+
+[Install]
+WantedBy=timers.target

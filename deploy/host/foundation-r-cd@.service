@@ -1,0 +1,14 @@
+[Unit]
+Description=Validate and deploy Lakehouse Foundation R
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=%i
+Environment=PATH=/home/%i/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GH_PROMPT_DISABLED=1
+EnvironmentFile=/home/%i/.local/state/foundation-r-cd/host.env
+ExecStart=/usr/bin/python3 /home/%i/.local/state/foundation-r-cd/deploy-foundation-r.py
+TimeoutStartSec=30min

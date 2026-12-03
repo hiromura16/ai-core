@@ -1,0 +1,8 @@
+services:
+  n8n:
+    networks: [ai-core-gold]
+
+networks:
+  ai-core-gold:
+    name: foundation-r-ai-gold
+    external: true

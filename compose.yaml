@@ -1,0 +1,144 @@
+name: ai-core
+
+services:
+  n8n-db:
+    image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    environment:
+      POSTGRES_USER: automation
+      POSTGRES_DB: automation
+      POSTGRES_PASSWORD: ${N8N_DB_PASSWORD:?Set N8N_DB_PASSWORD}
+    volumes:
+      - n8n-db:/var/lib/postgresql
+    networks: [database]
+    healthcheck:
+      test: [CMD, pg_isready, -U, automation, -d, automation]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    restart: unless-stopped
+
+  n8n:
+    image: ghcr.io/n8n-io/n8n:2.49.5@sha256:c349b24d6e242b4ea14d75e6f1a90c50e348cf4b1c4512b4a0a50219ead6533d
+    depends_on:
+      n8n-db:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: n8n-db
+      DB_POSTGRESDB_DATABASE: automation
+      DB_POSTGRESDB_USER: automation
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?Set N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY}
+      N8N_EDITOR_BASE_URL: ${N8N_PUBLIC_URL:-http://localhost:18878/}
+      WEBHOOK_URL: ${N8N_PUBLIC_URL:-http://localhost:18878/}
+      N8N_PROXY_HOPS: ${N8N_PROXY_HOPS:-0}
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: 'true'
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_PERSONALIZATION_ENABLED: 'false'
+      N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
+      N8N_COMMUNITY_PACKAGES_ENABLED: 'false'
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: 'true'
+      N8N_SSRF_PROTECTION_ENABLED: 'true'
+      N8N_SSRF_BLOCKED_IP_RANGES: default,100.64.0.0/10
+      HTTP_PROXY: ${AI_HTTP_PROXY:-}
+      HTTPS_PROXY: ${AI_HTTPS_PROXY:-}
+      NO_PROXY: ${AI_NO_PROXY:-localhost,127.0.0.1,::1,n8n,n8n-db,litellm,foundation-r-gold}
+      N8N_SSRF_ALLOWED_HOSTNAMES: ${N8N_TRUSTED_HOSTS:-litellm}
+      GENERIC_TIMEZONE: Asia/Tokyo
+      TZ: Asia/Tokyo
+    networks: [database, egress, model-clients]
+    ports:
+      - 127.0.0.1:${N8N_PORT:-18878}:5678
+    volumes:
+      - n8n:/home/node/.n8n
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:5678/healthz/readiness').then(response=>process.exit(Number(!response.ok))).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+    mem_limit: 1024m
+
+  ollama:
+    image: docker.io/ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4
+    environment:
+      HTTPS_PROXY: ${AI_HTTPS_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1,ollama
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_NO_CLOUD: '1'
+    volumes:
+      - ollama:/root/.ollama
+    networks: [inference]
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+    cpus: 2.0
+    mem_limit: 3g
+    restart: unless-stopped
+
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.112.1@sha256:2a7674629d3fe9307c7906a2d72488de6a875e27228fbe0332756753ec4d24b2
+    command: [--config, /etc/foundation-ai/litellm.yaml, --port, '4000']
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY}
+      HTTP_PROXY: ${AI_HTTP_PROXY:-}
+      HTTPS_PROXY: ${AI_HTTPS_PROXY:-}
+      NO_PROXY: localhost,127.0.0.1,ollama,litellm
+    depends_on:
+      ollama:
+        condition: service_healthy
+    volumes:
+      - ${LITELLM_CONFIG_FILE:-./deploy/litellm.yaml}:/etc/foundation-ai/litellm.yaml:ro
+    networks: [inference, model-clients]
+    ports:
+      - 127.0.0.1:${LITELLM_PORT:-18882}:4000
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 24
+    mem_limit: 2g
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
+    environment:
+      ENABLE_OLLAMA_API: 'false'
+      ENABLE_OPENAI_API: 'true'
+      OPENAI_API_BASE_URL: http://litellm:4000/v1
+      OPENAI_API_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?Set WEBUI_SECRET_KEY}
+      WEBUI_URL: ${OPEN_WEBUI_PUBLIC_URL:-http://localhost:18881}
+      ENABLE_PERSISTENT_CONFIG: 'false'
+      OFFLINE_MODE: 'true'
+      ENABLE_VERSION_UPDATE_CHECK: 'false'
+    depends_on:
+      litellm:
+        condition: service_healthy
+    volumes:
+      - open-webui:/app/backend/data
+    networks: [model-clients, webui]
+    ports:
+      - 127.0.0.1:${OPEN_WEBUI_PORT:-18881}:8080
+    mem_limit: 2g
+    restart: unless-stopped
+
+networks:
+  database:
+    internal: true
+  egress:
+  inference:
+  webui:
+  model-clients:
+    name: ai-core-model-clients
+    internal: true
+
+volumes:
+  n8n:
+  n8n-db:
+  ollama:
+  open-webui:
