@@ -7,8 +7,11 @@ import subprocess
 
 
 PRIVATE_DIRS = {".aws", ".git", ".runtime", ".ssh", ".venv", "__pycache__", "node_modules", "secrets"}
-PRIVATE_NAMES = {".netrc", ".npmrc", "admin-credentials.json", "allowed-host", "host.env", "id_ed25519", "id_rsa"}
-PRIVATE_SUFFIXES = {".crt", ".dump", ".jks", ".key", ".p12", ".pem", ".pfx", ".token"}
+PRIVATE_NAMES = {
+    ".netrc", ".npmrc", "admin-credentials.json", "allowed-host",
+    "id_ed25519", "id_rsa", "private-terms.txt",
+}
+PRIVATE_SUFFIXES = {".crt", ".dump", ".env", ".jks", ".key", ".p12", ".pem", ".pfx", ".token"}
 
 
 def private(path: str) -> bool:
@@ -38,8 +41,11 @@ def main() -> None:
         lines = args.denylist.read_text(encoding="utf-8").splitlines()
         if not lines or any(not line.strip() for line in lines):
             parser.error("The private denylist must contain a literal term on each line.")
+        names = "\0".join(paths).casefold()
+        if any(term.casefold() in names for term in lines):
+            raise SystemExit("Publication blocked: a filename contains a private deployment term.")
         result = subprocess.run(
-            ["git", "grep", "-q", "-I", "-F", "-i", "-f", str(args.denylist), args.tree, "--"],
+            ["git", "grep", "-q", "-a", "-F", "-i", "-f", str(args.denylist), args.tree, "--"],
             check=False,
         )
         if result.returncode == 0:
