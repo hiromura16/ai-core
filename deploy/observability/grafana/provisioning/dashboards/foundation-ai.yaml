@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: Foundation AI
+    folder: Foundation AI
+    type: file
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/foundation-dashboards

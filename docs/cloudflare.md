@@ -14,15 +14,7 @@
 
 ## AI Gateway
 
-検証ゲートウェイ `foundation-ai` は認証を有効にし、ログ収集とキャッシュを無効にしている。配備ホストの通常のチャットと埋め込みはローカルの Ollama を使う。外部推論の疎通には、配備ホスト上の非公開ファイルに置いた Workers AI 用トークンを選択し、合成プロンプトを送る。
-
-```bash
-python3 connectors/cloudflare_gateway.py \
-  --account "$CLOUDFLARE_ACCOUNT_ID" \
-  --token-file "$HOME/.local/state/ai-core/cloudflare-ai.token"
-```
-
-[AI Gateway の REST API](https://developers.cloudflare.com/ai-gateway/usage/rest-api/) · [ログ設定](https://developers.cloudflare.com/ai-gateway/observability/logging/)
+現在のチャットと埋め込みはローカルの Ollama を使う。このプロジェクトの AI Gateway と Workers AI の検証は停止中。外部推論は利用が承認された段階で、接続先と上限を決めてから設定する。
 
 ## Cloudflare OS のセルフホスト
 

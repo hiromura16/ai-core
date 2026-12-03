@@ -49,6 +49,11 @@ done
 UV_CACHE_DIR="$state/uv-cache" UV_PROJECT_ENVIRONMENT="$state/validation-venv" \
     uv run --directory "$release" --locked python evaluation/compare_retrieval.py
 AI_CORE_SUDO_DOCKER=1 bash "$release/scripts/compose-stack.sh" "$state" up
+if [[ -n ${AI_CORE_OBSERVABILITY_STATE:-} && -f "$release/compose.observability.yaml" ]]; then
+    python3 "$release/scripts/prepare-observability.py" "$AI_CORE_OBSERVABILITY_STATE"
+    sudo -n env AI_OBSERVABILITY_STATE="$AI_CORE_OBSERVABILITY_STATE" docker compose \
+        -f "$release/compose.observability.yaml" up -d --wait --wait-timeout 180
+fi
 printf '%s\n' "$candidate" > "$state/deployed-revision.next"
 mv -- "$state/deployed-revision.next" "$state/deployed-revision"
 printf 'Deployed %s\n' "$candidate"

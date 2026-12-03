@@ -1,0 +1,12 @@
+[Unit]
+Description=Foundation AI laboratory metrics
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/ai_core
+ExecStart=/home/%i/ai_core/.venv/bin/python -m lab metrics
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

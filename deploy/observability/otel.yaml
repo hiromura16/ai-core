@@ -1,0 +1,37 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:18888
+        max_request_body_size: 1048576
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 160
+    spike_limit_mib: 32
+  filter/usage:
+    error_mode: propagate
+    metric_conditions:
+      - 'not IsMatch(metric.name, "^(codex[.](api_request([.]duration_ms)?|turn[.](token_usage|cost_microusd|e2e_duration_ms|ttft[.]duration_ms))|claude_code[.](session[.]count|token[.]usage|cost[.]usage|active_time[.]total))$")'
+  transform/metadata:
+    error_mode: propagate
+    metric_statements:
+      - keep_keys(resource.attributes, [])
+      - keep_keys(datapoint.attributes, ["model", "token_type", "type", "status_code"])
+
+exporters:
+  prometheus:
+    endpoint: 127.0.0.1:18889
+    metric_expiration: 15m
+    without_scope_info: true
+
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/usage, transform/metadata]
+      exporters: [prometheus]

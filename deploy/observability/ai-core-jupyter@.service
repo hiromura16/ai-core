@@ -1,0 +1,14 @@
+[Unit]
+Description=Foundation AI JupyterLab
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/ai_core
+LogsDirectory=foundation-ai-jupyter-%i
+LogsDirectoryMode=0700
+ExecStart=/usr/bin/bash -c 'exec "$@" >>"$${LOGS_DIRECTORY}/jupyter.log" 2>&1' -- /home/%i/ai_core/.venv/bin/jupyter-lab --no-browser --ip=127.0.0.1 --port=18886 --ServerApp.root_dir=/home/%i/ai_core/notebooks
+Restart=on-failure
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
