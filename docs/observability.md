@@ -17,6 +17,8 @@ uv run --locked --group lab python -m lab metrics
 
 ホスト側 CD でも監視構成を更新する場合は、ホストだけが読む `~/.local/state/ai-core/host.env` に `AI_CORE_OBSERVABILITY_STATE` の絶対パスを設定する。実験用メトリクスを常駐させるユニットは [systemd の設定](../deploy/observability/ai-core-lab-metrics@.service) にある。
 
+手動で設定を更新する場合は `prepare-observability.py` の実行後に、Compose の `up -d --force-recreate prometheus otel grafana` で該当サービスに読み込ませる。接続は短時間切り替わり、時系列とダッシュボードのデータは永続ボリュームに残る。
+
 | 入口 | 内容 |
 | --- | --- |
 | `127.0.0.1:18885/metrics` | サービス疎通、実験の p50・p95、拒否・失敗、トークン数 |
