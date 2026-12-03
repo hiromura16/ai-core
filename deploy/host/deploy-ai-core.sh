@@ -51,7 +51,9 @@ UV_CACHE_DIR="$state/uv-cache" UV_PROJECT_ENVIRONMENT="$state/validation-venv" \
 AI_CORE_SUDO_DOCKER=1 bash "$release/scripts/compose-stack.sh" "$state" up
 if [[ -n ${AI_CORE_OBSERVABILITY_STATE:-} && -f "$release/compose.observability.yaml" ]]; then
     python3 "$release/scripts/prepare-observability.py" "$AI_CORE_OBSERVABILITY_STATE"
-    sudo -n env AI_OBSERVABILITY_STATE="$AI_CORE_OBSERVABILITY_STATE" docker compose \
+    observability_revision=$(git -C "$checkout" rev-parse "$candidate:deploy/observability")
+    sudo -n env AI_OBSERVABILITY_STATE="$AI_CORE_OBSERVABILITY_STATE" \
+        AI_OBSERVABILITY_CONFIG_REVISION="$observability_revision" docker compose \
         -f "$release/compose.observability.yaml" up -d --wait --wait-timeout 180
 fi
 printf '%s\n' "$candidate" > "$state/deployed-revision.next"

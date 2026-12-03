@@ -68,7 +68,7 @@ def revision_has_passed(revision: str) -> bool:
         )
     )
     runs = [run for page in pages for run in page["workflow_runs"]]
-    if not any(run["name"] == "Validate public source" for run in runs):
+    if not any(run["path"].split("@", 1)[0] == ".github/workflows/validate.yml" for run in runs):
         return False
     return all(run["conclusion"] in {"success", "skipped", "neutral"} for run in runs)
 
