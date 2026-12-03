@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Secret scanning and public tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install pinned Gitleaks
+        run: bash scripts/install-gitleaks.sh "$RUNNER_TEMP/scanner"
+      - name: Scan tracked files and reachable Git history
+        run: GITLEAKS_BIN="$RUNNER_TEMP/scanner/gitleaks" bash scripts/check-publish.sh ci
+
+  validate:
+    name: Docs, Compose and retrieval
+    needs: security
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check docs, examples and shell syntax
+        if: ${{ hashFiles('compose.yaml') != '' }}
+        run: |
+          if git rev-parse --verify HEAD^ >/dev/null 2>&1; then git diff --check HEAD^ HEAD; fi
+          python3 scripts/check-repo.py
+          for script in scripts/*.sh deploy/host/*.sh; do bash -n "$script"; done
+          python3 -m compileall -q scripts deploy/host evaluation connectors
+      - name: Validate Compose on generated test settings
+        if: ${{ hashFiles('compose.yaml') != '' }}
+        run: |
+          state="$RUNNER_TEMP/foundation-ai"
+          bash scripts/prepare-dify.sh "$state"
+          python3 scripts/prepare-state.py "$state"
+          bash scripts/compose-stack.sh "$state" config
+      - name: Compare LangChain and LlamaIndex
+        if: ${{ hashFiles('compose.yaml') != '' }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/uv"
+          "$RUNNER_TEMP/uv/bin/pip" install uv==0.13.7
+          "$RUNNER_TEMP/uv/bin/uv" run --locked python evaluation/compare_retrieval.py
+      - name: Test Foundation R read client
+        if: ${{ hashFiles('compose.yaml') != '' }}
+        run: python3 -m unittest discover -s connectors -p 'test_*.py'
+      - name: Execute the n8n example
+        if: ${{ hashFiles('compose.yaml') != '' }}
+        run: |
+          image=$(sed -n 's/^[[:space:]]*image: \(ghcr.io\/n8n-io\/n8n:[^[:space:]]*\)$/\1/p' compose.yaml)
+          docker run --rm --network none --entrypoint sh -e N8N_DIAGNOSTICS_ENABLED=false \
+            -v "$PWD/examples/n8n/check-synthetic-record.json:/sample.json:ro" "$image" \
+            -c 'n8n import:workflow --input=/sample.json && n8n execute --id=aiCoreSmoke00001' \
+            > "$RUNNER_TEMP/n8n-smoke.log"
+          grep -F '"interval_days": 12' "$RUNNER_TEMP/n8n-smoke.log"

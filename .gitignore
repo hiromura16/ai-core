@@ -1,0 +1,15 @@
+/.runtime/
+/.venv/
+/.env
+/.env.*
+!/.env.example
+__pycache__/
+*.key
+*.pem
+*.crt
+*.token
+*.dump
+admin-credentials.json
+host.env
+allowed-host
+private-terms.txt
