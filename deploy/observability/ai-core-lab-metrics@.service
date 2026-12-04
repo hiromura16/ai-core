@@ -1,5 +1,5 @@
 [Unit]
-Description=Foundation AI laboratory metrics
+Description=ai_core laboratory metrics
 
 [Service]
 User=%i

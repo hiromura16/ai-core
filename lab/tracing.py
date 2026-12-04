@@ -25,15 +25,16 @@ def _tracer():
         endpoint="http://127.0.0.1:18890/v1/traces",
         session=session,
         timeout=3,
-        headers={"x-foundation-ai-lab": "1"},
+        headers={"x-ai-core-lab": "1"},
     )
-    provider = TracerProvider(resource=Resource({"service.name": "foundation-ai-lab"}))
+    provider = TracerProvider(resource=Resource({"service.name": "ai_core_lab"}))
     provider.add_span_processor(BatchSpanProcessor(exporter))
-    return provider.get_tracer("foundation-ai-lab")
+    return provider.get_tracer("ai_core_lab")
 
 
 def trace_event(operation: str, duration_ms: int, attributes: dict) -> None:
-    if os.environ.get("FOUNDATION_AI_PHOENIX") != "1":
+    enabled = os.environ.get("AI_CORE_PHOENIX", os.environ.get("FOUNDATION_AI_PHOENIX"))
+    if enabled != "1":
         return
     end = time_ns()
     span = _tracer().start_span(

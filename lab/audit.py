@@ -16,7 +16,12 @@ MODELS = {"foundation-chat", "foundation-embeddings"}
 
 def _path() -> Path:
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state").expanduser()
-    directory = state / "foundation-ai-lab"
+    directory = state / "ai_core_lab"
+    legacy = state / "foundation-ai-lab"
+    if legacy.exists() or legacy.is_symlink():
+        if directory.exists() or directory.is_symlink():
+            raise RuntimeError("Two lab audit directories exist; preserve and reconcile them before proceeding.")
+        directory = legacy
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     if directory.is_symlink() or directory.stat().st_mode & 0o077:
         raise RuntimeError("The lab audit directory must be private.")

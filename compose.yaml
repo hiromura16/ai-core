@@ -82,7 +82,7 @@ services:
 
   litellm:
     image: ghcr.io/berriai/litellm:v1.112.1@sha256:2a7674629d3fe9307c7906a2d72488de6a875e27228fbe0332756753ec4d24b2
-    command: [--config, /etc/foundation-ai/litellm.yaml, --port, '4000']
+    command: [--config, /etc/ai_core/litellm.yaml, --port, '4000']
     environment:
       LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?Set LITELLM_MASTER_KEY}
       HTTP_PROXY: ${AI_HTTP_PROXY:-}
@@ -92,7 +92,7 @@ services:
       ollama:
         condition: service_healthy
     volumes:
-      - ${LITELLM_CONFIG_FILE:-./deploy/litellm.yaml}:/etc/foundation-ai/litellm.yaml:ro
+      - ${LITELLM_CONFIG_FILE:-./deploy/litellm.yaml}:/etc/ai_core/litellm.yaml:ro
     networks: [inference, model-clients]
     ports:
       - 127.0.0.1:${LITELLM_PORT:-18882}:4000
@@ -148,10 +148,10 @@ services:
 
   voicevox-tts:
     image: docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
-    command: [python, /opt/foundation-ai/voicevox-tts.py]
+    command: [python, /opt/ai_core/voicevox-tts.py]
     depends_on: [voicevox]
     volumes:
-      - ${VOICEVOX_ADAPTER_FILE:-./deploy/voicevox-tts.py}:/opt/foundation-ai/voicevox-tts.py:ro
+      - ${VOICEVOX_ADAPTER_FILE:-./deploy/voicevox-tts.py}:/opt/ai_core/voicevox-tts.py:ro
     user: '65534:65534'
     read_only: true
     cap_drop: [ALL]

@@ -52,13 +52,13 @@ jobs:
           if bash scripts/cloudflare-os.sh "$state" 65536; then exit 1; fi
       - name: Validate Compose on generated test settings
         run: |
-          state="$RUNNER_TEMP/foundation-ai"
+          state="$RUNNER_TEMP/ai_core"
           bash scripts/prepare-dify.sh "$state"
           python3 scripts/prepare-state.py "$state"
           bash scripts/compose-stack.sh "$state" config
       - name: Test local Japanese text-to-speech
         run: |
-          state="$RUNNER_TEMP/foundation-ai"
+          state="$RUNNER_TEMP/ai_core"
           compose=(docker compose -p ai-core-tts-ci --env-file "$state/n8n.env" --env-file "$state/models.env")
           trap '"${compose[@]}" down' EXIT
           "${compose[@]}" up -d --wait --wait-timeout 180 voicevox-tts
@@ -76,14 +76,14 @@ jobs:
       - name: Export Python dependency SBOM
         run: |
           "$RUNNER_TEMP/uv/bin/uv" export --locked --all-groups --no-emit-project \
-            --format cyclonedx1.5 --output-file "$RUNNER_TEMP/foundation-ai-sbom.json"
+            --format cyclonedx1.5 --output-file "$RUNNER_TEMP/ai_core-sbom.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: foundation-ai-python-sbom
-          path: ${{ runner.temp }}/foundation-ai-sbom.json
+          name: ai_core-python-sbom
+          path: ${{ runner.temp }}/ai_core-sbom.json
       - name: Validate monitoring and test usage telemetry
         env:
-          AI_OBSERVABILITY_STATE: ${{ runner.temp }}/foundation-observability
+          AI_OBSERVABILITY_STATE: ${{ runner.temp }}/ai_core-observability
         run: |
           python3 scripts/prepare-observability.py "$AI_OBSERVABILITY_STATE"
           docker compose -f compose.observability.yaml config --quiet

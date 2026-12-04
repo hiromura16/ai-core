@@ -1,5 +1,5 @@
 [Unit]
-Description=Foundation AI JupyterLab
+Description=ai_core JupyterLab
 
 [Service]
 User=%i

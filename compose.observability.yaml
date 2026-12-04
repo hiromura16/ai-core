@@ -1,7 +1,7 @@
 name: ai-core-observability
 
 x-config-labels: &config-labels
-  io.foundation-ai.observability.config: "${AI_OBSERVABILITY_CONFIG_REVISION:-manual}"
+  io.ai_core.observability.config: "${AI_OBSERVABILITY_CONFIG_REVISION:-manual}"
 
 services:
   prometheus:
@@ -17,8 +17,8 @@ services:
     volumes:
       - "${AI_OBSERVABILITY_STATE:?Prepare observability state}/public-config/prometheus-with-openobserve.yaml:/etc/prometheus/prometheus-with-openobserve.yaml:ro"
       - "${AI_OBSERVABILITY_STATE}/public-config/alerts.yaml:/etc/prometheus/alerts.yaml:ro"
-      - "${AI_OBSERVABILITY_STATE}/auth/username:/run/foundation-ai-auth/username:ro"
-      - "${AI_OBSERVABILITY_STATE}/auth/password:/run/foundation-ai-auth/password:ro"
+      - "${AI_OBSERVABILITY_STATE}/auth/username:/run/ai_core_auth/username:ro"
+      - "${AI_OBSERVABILITY_STATE}/auth/password:/run/ai_core_auth/password:ro"
       - prometheus:/prometheus
     restart: unless-stopped
     mem_limit: 512m

@@ -1,6 +1,6 @@
 apiVersion: 1
 datasources:
-  - name: Foundation AI Prometheus
+  - name: ai_core Prometheus
     uid: foundation-prometheus
     type: prometheus
     access: proxy

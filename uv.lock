@@ -713,7 +713,7 @@ wheels = [
 ]
 
 [[package]]
-name = "foundation-ai-core"
+name = "ai-core"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

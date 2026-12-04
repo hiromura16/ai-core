@@ -12,7 +12,7 @@ from lab.audit import audit
 from lab.warehouse import inspection_summary, search_inspections
 
 
-server = MCPServer("Foundation AI Lab")
+server = MCPServer("ai_core Lab")
 read_only = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=False)
 Site = Annotated[str, Field(min_length=1, max_length=32)]
 

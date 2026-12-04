@@ -1,4 +1,4 @@
-"""Create private configuration for a new Foundation AI deployment."""
+"""Create private configuration for a new ai_core deployment."""
 
 import argparse
 import os

@@ -1,10 +1,10 @@
-# Foundation AI を起動する
+# ai_core を起動する
 
 [README](../README.md) · [使い方とサンプル](usage.md) · [配備ホスト運用](deployment.md)
 
 ## 配備済み環境に接続する
 
-SSH で配備ホストに接続できる端末から、必要な Web 画面とモデル API をループバックへ転送する。`FOUNDATION_AI_SSH_TARGET` には運用担当に指定された SSH 接続先を設定する。
+SSH で配備ホストに接続できる端末から、必要な Web 画面とモデル API をループバックへ転送する。`AI_CORE_SSH_TARGET` には運用担当に指定された SSH 接続先を設定する。
 
 ```bash
 ssh -N -o ExitOnForwardFailure=yes \
@@ -12,7 +12,7 @@ ssh -N -o ExitOnForwardFailure=yes \
   -L 18880:127.0.0.1:18880 \
   -L 18881:127.0.0.1:18881 \
   -L 18882:127.0.0.1:18882 \
-  "$FOUNDATION_AI_SSH_TARGET"
+  "$AI_CORE_SSH_TARGET"
 ```
 
 次の画面は SSH 転送を実行した端末で開く。SSH の接続先は利用環境で設定した配備ホストのホスト名に読み替える。
