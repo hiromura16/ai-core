@@ -49,7 +49,9 @@ services:
       TZ: Asia/Tokyo
     networks: [database, egress, model-clients]
     ports:
-      - 127.0.0.1:${N8N_PORT:-18878}:5678
+      - target: 5678
+        published: "${N8N_PORT:-18878}"
+        host_ip: "${AI_BIND_IP:-127.0.0.1}"
     volumes:
       - n8n:/home/node/.n8n
     healthcheck:
@@ -97,7 +99,9 @@ services:
       - ${LITELLM_CONFIG_FILE:-./deploy/litellm.yaml}:/etc/ai_core/litellm.yaml:ro
     networks: [inference, model-clients]
     ports:
-      - 127.0.0.1:${LITELLM_PORT:-18882}:4000
+      - target: 4000
+        published: "${LITELLM_PORT:-18882}"
+        host_ip: "${AI_BIND_IP:-127.0.0.1}"
     healthcheck:
       test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=4)"]
       interval: 10s
@@ -135,7 +139,9 @@ services:
       - open-webui:/app/backend/data
     networks: [model-clients, webui, speech-clients]
     ports:
-      - 127.0.0.1:${OPEN_WEBUI_PORT:-18881}:8080
+      - target: 8080
+        published: "${OPEN_WEBUI_PORT:-18881}"
+        host_ip: "${AI_BIND_IP:-127.0.0.1}"
     mem_limit: 2g
     restart: unless-stopped
 

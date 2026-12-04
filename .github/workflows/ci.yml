@@ -56,6 +56,7 @@ jobs:
           bash scripts/prepare-dify.sh "$state"
           python3 scripts/prepare-state.py "$state"
           bash scripts/compose-stack.sh "$state" config
+          python3 scripts/check-bind.py "$state"
       - name: Test local Japanese text-to-speech
         run: |
           state="$RUNNER_TEMP/ai_core"

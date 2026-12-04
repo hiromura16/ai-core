@@ -40,6 +40,22 @@ bash scripts/compose-stack.sh "$state" up
 
 初回設定は `n8n.env`、`models.env`、`dify/.env` に保存される。手元の Docker が `sudo` を必要とする場合は、起動コマンドに `AI_CORE_SUDO_DOCKER=1` を付ける。同じ設定での再起動には同じ `state` を使う。
 
+### 閉域 LAN から直接アクセスする場合
+
+既定は `127.0.0.1` のままです。n8n、Dify、Open WebUI、LiteLLMを閉域LANの別端末から利用する場合だけ、配備ホストのLAN側IPv4アドレスを起動時に指定します。
+
+```bash
+AI_BIND_IP="$AI_CORE_PRIVATE_LAN_IP" bash scripts/compose-stack.sh "$state" up
+```
+
+先に `AI_CORE_PRIVATE_LAN_IP` にホスト自身のLAN側IPv4アドレスを設定してください。標準ランチャーは、`127.0.0.1`、プライベートIPv4アドレス（RFC 1918）、明示指定の `0.0.0.0` 以外を拒否します。`docker compose` を直接実行すると、標準ランチャーのアドレス検査は適用されません。
+
+非ループバックに切り替える前に、ループバックで初期設定と管理者登録を済ませ、各アプリの認証を確認してください。Dockerの公開ポートはホストの一般的なファイアウォール規則だけでは制限されない場合があります。Dockerに対応した制御（iptablesバックエンドなら `DOCKER-USER`、またはネットワーク側の同等の制限）を使い、信頼済みの閉域LANだけから接続できることを許可側と拒否側の両方で確認してください。ルーターのポート転送やインターネット公開には使わず、信頼できないネットワークで認証情報を入力する前にTLSで接続を保護してください。[Dockerのパケットフィルタリング](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
+
+`0.0.0.0` は全IPv4インターフェースで待ち受けます。特定のアドレスだけに待ち受けると、ループバック宛ての既存SSH転送・ローカルラボツール・監視からは届かなくなります。変更対象はホスト待受だけです。公開URL、認証、ファイアウォール、Cloudflare OS（18884）は変わりません。
+
+自動配備の対象なら、同じ `AI_BIND_IP` を[ホストの設定](deployment.md#タイマーの登録)に設定します。ループバックに戻す場合は未指定に戻すか、`127.0.0.1` を指定して同じ手順で更新します。
+
 ### 起動確認
 
 ```bash

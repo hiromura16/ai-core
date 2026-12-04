@@ -25,6 +25,8 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now "ai-core-cd@$USER.timer"
 ```
 
+Compose対象4サービスを閉域LANで待ち受ける場合だけ、Git管理外の `host.env` に `AI_BIND_IP` を設定する。未設定時はループバックで待ち受ける。[閉域LANで使う際の注意](quickstart.md#閉域-lan-から直接アクセスする場合)を確認する。
+
 タイマーは対象コミットの GitHub Actions が成功したことを確認してから起動する。Cloudflare OS の登録は [Cloudflare OS のセルフホスト](cloudflare.md#cloudflare-os-のセルフホスト) を参照する。
 
 ## 配備ホスト内からの確認

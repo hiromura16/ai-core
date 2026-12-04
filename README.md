@@ -35,6 +35,12 @@
 | VOICEVOX | Open WebUI の日本語音声合成 | Open WebUI のチャット画面 |
 | Cloudflare OS | セルフホストの検証用ワークスペース | `127.0.0.1:18884` |
 
+### ホスト側の待受アドレス
+
+既定はループバック（`127.0.0.1`）です。n8n（18878）、Dify（18880）、Open WebUI（18881）、LiteLLM（18882）だけを、起動時の環境変数 `AI_BIND_IP` で同じホストIPv4アドレスに変更できます。[設定手順](docs/quickstart.md#閉域-lan-から直接アクセスする場合)を参照してください。Cloudflare OS（18884）やDB、Ollama、監視、音声の待受は変更しません。
+
+`0.0.0.0` は全IPv4インターフェースで待ち受けます。ループバックで初期化と認証確認を済ませてから、Dockerに対応したファイアウォールまたは同等のネットワーク制限で閉域LANだけに許可してください。インターネット公開やルーターのポート転送には使わず、信頼できないネットワークで認証情報を入力する前にTLSで保護してください。
+
 [構成設計](docs/architecture.md) · [開発ロードマップ](docs/roadmap.md) · [Cloudflare 検証](docs/cloudflare.md) · [変更と検証](CONTRIBUTING.md)
 
 ## リポジトリの構成
