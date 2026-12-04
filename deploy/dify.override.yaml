@@ -16,7 +16,9 @@ services:
     ports: !reset []
   nginx:
     ports: !override
-      - "127.0.0.1:${DIFY_PORT:-18880}:80"
+      - target: 80
+        published: "${DIFY_PORT:-18880}"
+        host_ip: "${AI_BIND_IP:-127.0.0.1}"
 
 networks:
   model-clients:
