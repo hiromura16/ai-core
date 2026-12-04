@@ -72,7 +72,11 @@ services:
       - ollama:/root/.ollama
     networks: [inference]
     healthcheck:
-      test: [CMD, ollama, list]
+      test:
+        - CMD-SHELL
+        - >-
+          OLLAMA_HOST=http://127.0.0.1:11434 ollama list >/dev/null 2>&1 ||
+          OLLAMA_HOST=http://[::1]:11434 ollama list >/dev/null 2>&1
       interval: 10s
       timeout: 5s
       retries: 18
