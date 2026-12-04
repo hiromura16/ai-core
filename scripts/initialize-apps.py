@@ -47,7 +47,7 @@ def main() -> None:
     parser.add_argument("--dify-port", type=int, default=18880)
     parser.add_argument("--webui-port", type=int, default=18881)
     args = parser.parse_args()
-    owner = {"email": args.email, "name": "Foundation AI"}
+    owner = {"email": args.email, "name": "ai_core"}
     path = args.state.expanduser() / "admin-credentials.json"
     credentials = settings(path, args.email)
     if args.app in {"both", "dify"}:

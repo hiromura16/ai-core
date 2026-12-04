@@ -42,7 +42,7 @@ journalctl -u "ai-core-cloudflare-os@$USER.service" -f
 起動後、配備ホストの `127.0.0.1:18884` を SSH で転送し、手元のブラウザーで `http://localhost:18884/` を開く。
 
 ```bash
-ssh -N -L 18884:127.0.0.1:18884 "$FOUNDATION_AI_SSH_TARGET"
+ssh -N -L 18884:127.0.0.1:18884 "$AI_CORE_SSH_TARGET"
 ```
 
 配備ホストでは `curl --noproxy '*' --fail --silent -o /dev/null http://127.0.0.1:18884/` で HTTP を確認できる。永続データは `$state/source-*/.wrangler` 以下に保存される。更新前はサービスを止め、そのディレクトリや状態ディレクトリ内の設定を保全する。外部ツールは用途ごとに認証を設定する。

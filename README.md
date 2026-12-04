@@ -1,4 +1,4 @@
-# Foundation AI
+# ai_core
 
 **Dify のナレッジ検索、n8n の業務フロー、ローカル推論を配備ホストと開発端末で試すための AI 基盤。** Lakehouse Foundation R からデータを利用する場合は、公開済み Gold の読み取り API を使う。
 

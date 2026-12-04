@@ -50,9 +50,9 @@ cat "$HOME/.local/state/ai-core/deployed-revision"
 
 ## Foundation R の自動配備
 
-Foundation R のチェックアウトと Compose のプロジェクト名は、配備ホストの非公開設定で指定する。専用タイマーは約5分間隔で GitHub の `main` と既存の CI 結果を確認する。配備時は現在のポート、永続ボリューム、サイト設定を使い、カタログ DB を保全してから切り替える。Foundation AI は Gold の読み取り専用経路を使う。
+Foundation R のチェックアウトと Compose のプロジェクト名は、配備ホストの非公開設定で指定する。専用タイマーは約5分間隔で GitHub の `main` と既存の CI 結果を確認する。配備時は現在のポート、永続ボリューム、サイト設定を使い、カタログ DB を保全してから切り替える。ai_core は Gold の読み取り専用経路を使う。
 
-Foundation R の更新はストレージとカタログ DB、カタログ、残りのサービスの順に起動する。途中で止まった場合は `pending.json` の同じコミットを再開し、`Created` に残ったコンテナは Compose から設定を注入し直す。Foundation AI と共有する内部ネットワークには Foundation R の `read-api` だけを接続する。
+Foundation R の更新はストレージとカタログ DB、カタログ、残りのサービスの順に起動する。途中で止まった場合は `pending.json` の同じコミットを再開し、`Created` に残ったコンテナは Compose から設定を注入し直す。ai_core と共有する内部ネットワークには Foundation R の `read-api` だけを接続する。
 
 ```bash
 systemctl status "foundation-r-cd@$USER.timer"

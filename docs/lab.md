@@ -28,7 +28,7 @@ uv run --locked --group lab --group notebook jupyter lab \
   --no-browser --ip=127.0.0.1 --port=18886 --ServerApp.root_dir="$PWD/notebooks"
 ```
 
-手元の端末で `ssh -N -L 18886:127.0.0.1:18886 "$FOUNDATION_AI_SSH_TARGET"` を実行し、ブラウザーで `http://localhost:18886/lab` を開く。
+手元の端末で `ssh -N -L 18886:127.0.0.1:18886 "$AI_CORE_SSH_TARGET"` を実行し、ブラウザーで `http://localhost:18886/lab` を開く。
 
 配備ホストで常駐させる場合は、クローンを `$HOME/ai_core` に置き、[JupyterLab の systemd ユニット](../deploy/observability/ai-core-jupyter@.service) を登録する。起動 URL とトークンはユニットが作る管理者用の非公開ログで確認できる。
 
@@ -52,4 +52,4 @@ uv run --locked --group lab python -m lab performance
 uv run --locked --group lab python -m lab metrics
 ```
 
-`performance` の p50 と p95 は、操作ごとの直近100件までの成功データから計算する。失敗と拒否は独立した累計値として出す。監査 DB は `$XDG_STATE_HOME/foundation-ai-lab` に置き、`XDG_STATE_HOME` が未設定なら `$HOME/.local/state` を使う。SQL テストやノートブックで試すデータは合成データを使う。
+`performance` の p50 と p95 は、操作ごとの直近100件までの成功データから計算する。失敗と拒否は独立した累計値として出す。新規の監査 DB は `$XDG_STATE_HOME/ai_core_lab` に置く。旧保存先が既にある場合は移動せず、その履歴を継続して使う。新旧の保存先が両方ある場合は履歴の分断を避けるため停止する。systemd の既存ログ先は変更しない。`XDG_STATE_HOME` が未設定なら `$HOME/.local/state` を使う。SQL テストやノートブックで試すデータは合成データを使う。

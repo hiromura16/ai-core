@@ -4,7 +4,7 @@ set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 cd -- "$root"
 mode=${1:?Usage: check-publish.sh staged|outgoing|ci [revision]}
-gitleaks=${GITLEAKS_BIN:-$(git config --local --get foundationai.gitleaks || true)}
+gitleaks=${GITLEAKS_BIN:-$(git config --local --get ai-core.gitleaks || git config --local --get foundationai.gitleaks || true)}
 if [[ -z "$gitleaks" || ! -x "$gitleaks" ]]; then
     echo "Secret scan blocked: configure the verified Gitleaks executable." >&2
     exit 1
@@ -12,7 +12,7 @@ fi
 options=(--redact=100 --no-banner --no-color)
 private_terms=()
 if [[ "$mode" != ci ]]; then
-    denylist=$(git config --local --get foundationai.privateDenylist || true)
+    denylist=$(git config --local --get ai-core.privateDenylist || git config --local --get foundationai.privateDenylist || true)
     if [[ -z "$denylist" || ! -r "$denylist" ]]; then
         echo "Publication blocked: configure the private deployment denylist." >&2
         exit 1

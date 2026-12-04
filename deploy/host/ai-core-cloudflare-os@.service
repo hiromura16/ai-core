@@ -1,5 +1,5 @@
 [Unit]
-Description=Foundation AI Cloudflare OS local evaluation
+Description=ai_core Cloudflare OS local evaluation
 Wants=network-online.target
 After=network-online.target
 

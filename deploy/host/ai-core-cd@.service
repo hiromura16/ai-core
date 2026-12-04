@@ -1,5 +1,5 @@
 [Unit]
-Description=Validate and deploy Foundation AI from GitHub main
+Description=Validate and deploy ai_core from GitHub main
 Wants=network-online.target
 After=network-online.target docker.service
 Requires=docker.service

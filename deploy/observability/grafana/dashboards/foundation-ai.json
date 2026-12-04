@@ -1,6 +1,6 @@
 {
   "uid": "foundation-ai-ops",
-  "title": "Foundation AI Operations",
+  "title": "ai_core Operations",
   "schemaVersion": 41,
   "time": {
     "from": "now-6h",
@@ -9,7 +9,7 @@
   "refresh": "30s",
   "editable": false,
   "tags": [
-    "foundation-ai",
+    "ai_core",
     "observability"
   ],
   "panels": [

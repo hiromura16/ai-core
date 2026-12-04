@@ -25,7 +25,7 @@ uv run --locked --group lab python -m lab metrics
 | `127.0.0.1:18887` | Prometheus のメトリクス検索と警告状態 |
 | `127.0.0.1:18888/v1/metrics` | Codex と Claude Code 用の OTLP/HTTP 受信 |
 | `127.0.0.1:18890` | Phoenix の実験トレース |
-| `127.0.0.1:18891` | Grafana の Foundation AI Operations ダッシュボード |
+| `127.0.0.1:18891` | Grafana の ai_core Operations ダッシュボード |
 | `127.0.0.1:18892` | OpenObserve の Metrics Explorer |
 
 ブラウザーからは SSH 転送で必要なポートだけを開く。Prometheus のアラートは試験用のしきい値で、画面から状態を確認できる。通知先は社内運用基準に合わせて追加する。
@@ -34,14 +34,21 @@ uv run --locked --group lab python -m lab metrics
 
 Codex は [Codex の OTEL 設定例](../deploy/observability/codex.toml) の `[otel]` の項目を、既存のユーザー設定と照合して組み込む。Claude Code はリポジトリのルートで `bash scripts/claude-with-otel.sh` から起動する。どちらも Collector にメトリクスを送る設定で、会話ログとトレースのエクスポートは無効。 [Codex 構成リファレンス](https://learn.chatgpt.com/docs/config-file/config-reference) · [Claude Code の監視](https://code.claude.com/docs/en/monitoring-usage)
 
-手元の CLI から VM に送る場合は、CLI を実行する端末から `ssh -N -L 18888:127.0.0.1:18888 "$FOUNDATION_AI_SSH_TARGET"` を先に実行する。組織の利用量や請求を確定する場合は管理者向けの利用統計を使う。ここで扱うのは設定したクライアントの運用メトリクス。
+手元の CLI から VM に送る場合は、CLI を実行する端末から `ssh -N -L 18888:127.0.0.1:18888 "$AI_CORE_SSH_TARGET"` を先に実行する。組織の利用量や請求を確定する場合は管理者向けの利用統計を使う。ここで扱うのは設定したクライアントの運用メトリクス。
 
 Collector は許可した利用量・所要時間メトリクスを受け、ホスト・ユーザー・セッションの属性を除去する。VM 複数台の利用をセッション単位で集計する場合は、承認済みの集計基盤で識別子と保持方針を決める。送信経路は `python3 scripts/check-otel.py` で合成データを使って確認できる。
 
 ## 実験トレース
 
 ```bash
-FOUNDATION_AI_PHOENIX=1 uv run --locked --group lab python -m lab evaluate
+AI_CORE_PHOENIX=1 uv run --locked --group lab python -m lab evaluate
 ```
 
 Phoenix に残るのはタイミング、操作名、結果、モデル別名、件数。プロンプト、回答、検索文字列、資格情報の属性は追加しない。時系列は [Grafana のプロビジョニング](https://grafana.com/docs/grafana/latest/administration/provisioning/) と [OpenObserve の Remote Write](https://openobserve.ai/docs/ingestion/metrics/prometheus/) の仕組みで提供する。
+
+
+### 更新時に保持する識別子
+
+既存のComposeプロジェクトとボリューム名、Grafanaのプロビジョニング識別子・フォルダー・ダッシュボードUIDは変更しない。フォルダーの権限、既存URL、ダッシュボードとの関連付けを維持するため、設定ファイル内に旧識別子が残る場合がある。ダッシュボードのタイトルとデータソース表示名は ai_core を使う。
+
+Prometheus の既存の指標名、収集ジョブ名、アラートの識別子は互換性のため変更しない。監視設定だけを先に更新しても、再起動していないエクスポーターから引き続き監視できる。新しいトレースのサービス名には ai_core の接頭辞を使う。トレースを有効にする既存の設定も読み取るが、新しい環境変数を設定した場合はそちらを優先する。
