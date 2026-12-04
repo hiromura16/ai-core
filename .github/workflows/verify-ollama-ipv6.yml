@@ -1,0 +1,37 @@
+name: Isolated Ollama startup proof
+on:
+  push:
+    branches: [codex/verify-ollama-ipv6-runtime]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start exact candidate Compose in a disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 9d6bcddbb52282cbdb027bc685b300f7ad7aa7e5
+          git diff --exit-code HEAD^ HEAD -- compose.yaml deploy scripts
+          export LITELLM_MASTER_KEY="sk-$(openssl rand -hex 24)"
+          export N8N_DB_PASSWORD="$(openssl rand -hex 24)"
+          export N8N_ENCRYPTION_KEY="$(openssl rand -hex 24)"
+          export WEBUI_SECRET_KEY="$(openssl rand -hex 24)"
+          dc=(docker compose -p ai-core-ipv6-proof)
+          trap '"${dc[@]}" down --volumes >/dev/null' EXIT
+          "${dc[@]}" up -d --wait --wait-timeout 360
+          for name in n8n n8n-db voicevox voicevox-tts ollama litellm open-webui; do
+            cid=$("${dc[@]}" ps -q "$name")
+            test -n "$cid"
+            status=$(docker inspect --format '{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}' "$cid")
+            printf '%s %s\n' "$name" "$status"
+            case "$name" in n8n|n8n-db|voicevox-tts|ollama|litellm) test "$status" = "running healthy";; *) [[ "$status" == running* ]];; esac
+          done
+          "${dc[@]}" exec -T ollama sh -c 'OLLAMA_HOST=http://[::1]:11434 ollama list >/dev/null'
+          "${dc[@]}" exec -T litellm python -c 'import urllib.request as u; assert u.urlopen("http://ollama:11434/api/tags", timeout=5).status == 200'
+          curl --fail --silent --show-error --retry 8 --retry-all-errors --retry-delay 2 --max-time 4 -o /dev/null http://127.0.0.1:18881/health
